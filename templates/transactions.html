@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transaksi | VowVault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>
+      </div>
+      <div class="brand-text"><div class="brand-name">VowVault</div><div class="brand-tagline">OUR FUND</div></div>
+    </div>
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a class="nav-link" href="{{ url_for('dashboard') }}">Ringkasan</a>
+      <a class="nav-link active" href="{{ url_for('transactions_page') }}">Transaksi</a>
+    </nav>
+    <div class="topbar-user">
+      <span class="user-greeting">Hai, {{ user.name.split(' ')[0] if user else 'Teman' }}</span>
+      <a class="logout-link" href="{{ url_for('logout') }}" aria-label="Keluar" title="Keluar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="app-shell transactions-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}<div class="flash-message {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="welcome-row transaction-welcome">
+      <div>
+        <p class="eyebrow">Catat dan pantau</p>
+        <h1>Transaksi tabungan</h1>
+        <p class="welcome-copy">Semua setoran kalian, tersimpan rapi di satu tempat.</p>
+      </div>
+      <a class="back-link" href="{{ url_for('dashboard') }}"><span aria-hidden="true">←</span> Kembali ke ringkasan</a>
+    </section>
+
+    <div class="transaction-layout">
+      <section class="entry-panel">
+        <div class="panel-heading">
+          <span class="panel-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
+          </span>
+          <div><h2>Tambah setoran</h2><p>Masukkan detail tabungan baru.</p></div>
+        </div>
+        <form method="post" action="{{ url_for('transactions_page') }}" class="transaction-form">
+          <div class="form-group">
+            <label for="amount">Nominal setoran</label>
+            <div class="money-input form-money-input"><span>Rp</span><input id="amount" name="amount" type="number" min="1" step="1000" placeholder="0" required inputmode="numeric"></div>
+          </div>
+          <div class="form-group">
+            <label for="date">Tanggal</label>
+            <input id="date" name="date" type="date" value="{{ today }}" required>
+          </div>
+          <div class="form-group">
+            <label for="source">Disetorkan oleh</label>
+            <select id="source" name="source" required>
+              {% for partner in users %}<option value="{{ partner.id }}" {{ 'selected' if partner.id == user.id else '' }}>{{ partner.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category">Pos kebutuhan <span class="optional-label">opsional</span></label>
+            <select id="category" name="category">
+              <option value="">Tanpa kategori</option>
+              {% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="note">Catatan <span class="optional-label">opsional</span></label>
+            <input id="note" name="note" type="text" maxlength="180" placeholder="Contoh: setoran rutin bulan ini">
+          </div>
+          <button class="button-primary submit-transaction" type="submit">
+            Simpan setoran
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+          </button>
+        </form>
+      </section>
+
+      <section class="history-panel">
+        <div class="history-heading">
+          <div><p class="eyebrow">Riwayat</p><h2>Semua setoran</h2></div>
+          <div class="history-total"><span>Total terkumpul</span><strong>Rp{{ '{:,.0f}'.format(total_saved).replace(',', '.') }}</strong></div>
+        </div>
+        {% if transactions %}
+          <div class="transaction-list full-history">
+            {% for transaction in transactions %}
+            <article class="transaction-row">
+              <span class="transaction-avatar">{{ transaction.source_name[0]|upper }}</span>
+              <div class="transaction-description">
+                <strong>{{ transaction.source_name }}</strong>
+                <span>{{ transaction.category_name }}{% if transaction.note %} · {{ transaction.note }}{% endif %}</span>
+              </div>
+              <time datetime="{{ transaction.date }}">{{ transaction.date }}</time>
+              <strong class="transaction-amount">+Rp{{ '{:,.0f}'.format(transaction.amount).replace(',', '.') }}</strong>
+            </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="history-empty"><span aria-hidden="true">♡</span><strong>Belum ada transaksi</strong><p>Setoran yang disimpan akan muncul di sini.</p></div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+</body>
+</html>

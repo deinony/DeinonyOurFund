@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masuk - VowVault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">VowVault</div>
+        <div class="brand-tagline">OUR FUND</div>
+      </div>
+    </div>
+    <div class="security-badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      </svg>
+      <span>Brankas Bersama Terlindungi</span>
+    </div>
+  </header>
+
+  <main class="login-wrapper">
+    <div class="login-card">
+      <div class="login-icon">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+
+      <h1>Selamat Datang Kembali</h1>
+      <p class="login-subtitle">Ayo mulai nabung bareng!</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('login') }}" id="loginForm">
+        <div class="field-label-row">
+          <span>Pilih Profil Masuk</span>
+          <span class="active-profile">Aktif: <span id="activeProfileLabel">{{ users[0].name }} ({{ users[0].role }})</span></span>
+        </div>
+
+        <div class="profile-selector" id="profileSelector">
+          {% for user in users %}
+          <button type="button"
+                  class="profile-card {{ 'selected' if loop.first else '' }}"
+                  data-email="{{ user.email }}"
+                  data-name="{{ user.name }}"
+                  data-role="{{ user.role }}">
+            <img class="profile-avatar"
+                 src="{{ url_for('static', filename='img/avatar-male.svg' if 'Pria' in user.role else 'img/avatar-female.svg') }}"
+                 alt="Avatar {{ user.name }}">
+            <div class="profile-name">{{ user.name }}</div>
+            <div class="profile-role">{{ user.role }}</div>
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <div class="input-with-icon">
+            <svg class="leading-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 6-10 7L2 6"></path>
+            </svg>
+            <input type="email" id="email" name="email" value="{{ users[0].email }}" required autocomplete="email">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="form-row-between">
+            <label for="password">Kata Sandi</label>
+            <a href="#" class="forgot-link" id="forgotLink">Lupa sandi?</a>
+          </div>
+          <div class="input-with-icon">
+            <svg class="leading-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input type="password" id="password" name="password" placeholder="Masukkan kata sandi" required autocomplete="current-password">
+            <button type="button" class="toggle-visibility" id="togglePassword" aria-label="Tampilkan kata sandi">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="remember-row">
+          <input type="checkbox" name="remember" checked>
+          <span>Ingat saya di perangkat ini</span>
+        </label>
+
+        <button type="submit" class="btn-primary">
+          Masuk ke Dashboard
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </form>
+    </div>
+  </main>
+
+  <div class="footer-note">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+    </svg>
+    <span>Dilindungi enkripsi 256-bit &bull; VowVault Financial</span>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

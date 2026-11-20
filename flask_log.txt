@@ -1,0 +1,289 @@
+ * Serving Flask app 'app'
+ * Debug mode: on
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5000
+Press CTRL+C to quit
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\cv2\\mat_wrapper\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\flask\\debughelpers.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\fsspec\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\git\\db.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\httpcore\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+127.0.0.1 - - [14/Sep/2026 22:25:15] "GET /login HTTP/1.1" 200 -
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\httpx\\_exceptions.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\huggingface_hub\\hf_file_system.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\huggingface_hub\\inference_api.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\importlib_resources\\_common.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\joblib\\_parallel_backends.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\jwt\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\librosa\\core\\intervals.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\marshmallow_sqlalchemy\\schema.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\matplotlib\\tests\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\nbconvert\\exporters\\base.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\numba\\core\\types\\npytypes.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\opentelemetry\\metrics\\_internal\\instrument.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\pendulum\\constants.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\pyarrow_hotfix\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\pydivert\\consts.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\_pytest\\freeze_support.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\referencing\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\scipy\\fftpack\\_pseudo_diffs.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\scipy\\linalg\\_decomp_qr.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\scipy\\optimize\\_root_scalar.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\scipy\\sparse\\_bsr.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\scipy\\stats\\_entropy.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\snowflake\\connector\\cursor.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\streamlit\\echo.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\tokenizer\\abbrev.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torchmetrics\\classification\\sensitivity_specificity.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torchmetrics\\wrappers\\classwise.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\trio\\_sync.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\wasmtime\\_func.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\Users\\Muhammad Ade Aulia\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\yfinance\\__init__.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+127.0.0.1 - - [14/Sep/2026 22:25:35] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:25:45] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:02] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:02] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:11] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:11] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:26:11] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:18] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:26:18] "GET /static/js/login.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:27:05] "GET / HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:27:05] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:27:05] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:27:05] "GET /static/js/login.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:27:06] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [14/Sep/2026 22:27:10] "GET /.well-known/appspecific/com.chrome.devtools.json HTTP/1.1" 404 -
+127.0.0.1 - - [14/Sep/2026 22:27:10] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:07] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:09] "POST /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:28:09] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:28:09] "GET /static/js/login.js HTTP/1.1" 304 -
+ * Detected change in 'C:\\OurFund\\app.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+ * Detected change in 'C:\\OurFund\\app.py', reloading
+ * Restarting with watchdog (windowsapi)
+ * Debugger is active!
+ * Debugger PIN: 114-946-512
+127.0.0.1 - - [14/Sep/2026 22:29:10] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:29:48] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:29:48] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:29:48] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:29:50] "GET /logout HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:29:50] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:29:50] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:29:50] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:29:52] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:29:52] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:29:52] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:29:56] "GET /logout HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:29:56] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:29:56] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:29:56] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:30:46] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:30:46] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:30:46] "GET /static/js/login.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:30:47] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:30:47] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:30:47] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:30:48] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:30:48] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:30:48] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:31:47] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:31:47] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:31:47] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:00] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:00] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:00] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:12] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:12] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:12] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:21] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:21] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:21] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:29] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:29] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:29] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:35] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:36] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:32:36] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:32:36] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:33:10] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:33:10] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:33:10] "GET /static/js/login.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:33:11] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:33:11] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:33:11] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:33:35] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:33:35] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:33:35] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:34:38] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:34:38] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:34:38] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:03] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:03] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:03] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:04] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:35:34] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:34] "GET /static/img/avatar-male.svg HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:34] "GET /static/img/avatar-female.svg HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:41] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:41] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:41] "GET /static/img/avatar-male.svg HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:41] "GET /static/img/avatar-female.svg HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:35:41] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:36:59] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/img/avatar-male.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/img/avatar-female.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/img/avatar-male.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/img/avatar-female.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:00] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:29] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:37:29] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:37:29] "GET /static/img/avatar-male.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:29] "GET /static/img/avatar-female.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:29] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:37:39] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:38:00] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:38:00] "GET /dashboard HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:38:00] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /logout HTTP/1.1" 302 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /static/img/avatar-male.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /static/img/avatar-female.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:01] "GET /static/js/login.js HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:57] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [14/Sep/2026 22:38:57] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:57] "GET /static/img/avatar-male.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:57] "GET /static/img/avatar-female.svg HTTP/1.1" 304 -
+127.0.0.1 - - [14/Sep/2026 22:38:57] "GET /static/js/login.js HTTP/1.1" 304 -

@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard | VowVault</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">VowVault</div>
+        <div class="brand-tagline">OUR FUND</div>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a class="nav-link active" href="{{ url_for('dashboard') }}">Ringkasan</a>
+      <a class="nav-link" href="{{ url_for('transactions_page') }}">Transaksi</a>
+    </nav>
+    <div class="topbar-user">
+      <span class="user-greeting">Hai, {{ user.name.split(' ')[0] if user else 'Teman' }}</span>
+      <a class="logout-link" href="{{ url_for('logout') }}" aria-label="Keluar" title="Keluar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
+      </a>
+    </div>
+  </header>
+
+  <main class="app-shell dashboard-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}<div class="flash-message {{ category }}">{{ message }}</div>{% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="welcome-row">
+      <div>
+        <p class="eyebrow">Rencana kita, selangkah demi selangkah</p>
+        <h1>Tabungan bersama</h1>
+        <p class="welcome-copy">Setiap setoran membawa kalian lebih dekat ke hari istimewa.</p>
+      </div>
+      <a class="button-primary button-link" href="{{ url_for('transactions_page') }}">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+        Catat setoran
+      </a>
+    </section>
+
+    <section class="summary-panel" aria-label="Total tabungan">
+      <div class="summary-decoration" aria-hidden="true">♡</div>
+      <div class="summary-content">
+        <span class="summary-label">Total tabungan terkumpul</span>
+        <strong class="summary-total">Rp{{ '{:,.0f}'.format(total_saved).replace(',', '.') }}</strong>
+        <span class="summary-footnote">Gabungan setoran yang sudah dicatat</span>
+      </div>
+      <div class="summary-count">
+        <span class="count-number">{{ transactions_count }}</span>
+        <span class="count-label">setoran<br>terakhir</span>
+      </div>
+    </section>
+
+    <section class="section-block">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Rencana anggaran</p>
+          <h2>Pos kebutuhan</h2>
+        </div>
+        <span class="section-count">{{ categories|length }} kategori</span>
+      </div>
+
+      <div class="category-grid">
+        {% for category in categories %}
+        <article class="category-card">
+          <div class="category-card-top">
+            <span class="category-mark mark-{{ loop.index0 % 4 }}" aria-hidden="true"></span>
+            <form method="post" action="{{ url_for('delete_category', category_id=category.id) }}" onsubmit="return confirm('Hapus kategori {{ category.name }}? Riwayat setoran tetap tersimpan.');">
+              <button class="icon-button delete-category" type="submit" aria-label="Hapus kategori {{ category.name }}" title="Hapus kategori">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path></svg>
+              </button>
+            </form>
+          </div>
+          <h3>{{ category.name }}</h3>
+          <div class="category-saved">Rp{{ '{:,.0f}'.format(category.saved).replace(',', '.') }}</div>
+          {% if category.target > 0 %}
+            {% set progress = [((category.saved / category.target) * 100)|round|int, 100]|min %}
+            <div class="category-progress" role="progressbar" aria-label="Progress {{ category.name }}" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100"><span data-progress="{{ progress }}"></span></div>
+            <div class="category-meta"><span>{{ progress }}% terkumpul</span><span>Target Rp{{ '{:,.0f}'.format(category.target).replace(',', '.') }}</span></div>
+          {% else %}
+            <div class="category-meta"><span>Target belum diatur</span><span>Atur saat menambah</span></div>
+          {% endif %}
+        </article>
+        {% else %}
+          <div class="empty-categories">Belum ada pos kebutuhan. Tambahkan kategori pertama kalian.</div>
+        {% endfor %}
+
+        <form class="add-category-card" method="post" action="{{ url_for('add_category') }}">
+          <div class="add-category-heading">
+            <span class="add-category-icon" aria-hidden="true">+</span>
+            <div><h3>Tambah kategori</h3><p>Buat pos anggaran baru</p></div>
+          </div>
+          <label class="visually-hidden" for="category-name">Nama kategori</label>
+          <input id="category-name" name="name" type="text" placeholder="Contoh: Dekorasi" maxlength="32" required>
+          <label class="visually-hidden" for="category-target">Target anggaran dalam rupiah</label>
+          <div class="money-input"><span>Rp</span><input id="category-target" name="target" type="number" min="0" step="1000" placeholder="Target (opsional)"></div>
+          <button class="button-secondary" type="submit">Tambah pos</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section-block transaction-preview">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Aktivitas terbaru</p>
+          <h2>Transaksi tabungan</h2>
+        </div>
+        <a class="text-link" href="{{ url_for('transactions_page') }}">Lihat semua <span aria-hidden="true">→</span></a>
+      </div>
+      {% if transactions %}
+      <div class="transaction-list">
+        {% for transaction in transactions %}
+        <article class="transaction-row">
+          <span class="transaction-avatar">{{ transaction.source_name[0]|upper }}</span>
+          <div class="transaction-description">
+            <strong>{{ transaction.source_name }}</strong>
+            <span>{{ transaction.category_name }}{% if transaction.note %} · {{ transaction.note }}{% endif %}</span>
+          </div>
+          <time datetime="{{ transaction.date }}">{{ transaction.date }}</time>
+          <strong class="transaction-amount">+Rp{{ '{:,.0f}'.format(transaction.amount).replace(',', '.') }}</strong>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-transactions">
+        <span class="empty-mark" aria-hidden="true">♡</span>
+        <div><strong>Belum ada setoran</strong><p>Setoran pertama bisa dicatat kapan saja.</p></div>
+        <a class="button-secondary" href="{{ url_for('transactions_page') }}">Catat setoran</a>
+      </div>
+      {% endif %}
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ade",
+    "name": "Muhammad Aulia",
+    "role": "Pria",
+    "avatar_initial": "A",
+    "email": "ade@vowvault.id",
+    "password": "123"
+  },
+  {
+    "id": "dea",
+    "name": "Rizki Ardelia",
+    "role": "Wanita",
+    "avatar_initial": "d",
+    "email": "dea@vowvault.id",
+    "password": "123"
+  }
+]

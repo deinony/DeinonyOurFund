@@ -1,0 +1,25 @@
+{
+  "categories": [
+    {
+      "id": "band",
+      "name": "Band",
+      "target": 0
+    },
+    {
+      "id": "dokumentasi",
+      "name": "Dokumentasi",
+      "target": 0
+    },
+    {
+      "id": "984dac4b2d114d17b9a0878c65816f06",
+      "name": "Catering",
+      "target": 20000000
+    },
+    {
+      "id": "5e865f54ba4f4ba2bc3be1ad66ff1e3d",
+      "name": "Dekorasi",
+      "target": 10000000
+    }
+  ],
+  "transactions": []
+}
