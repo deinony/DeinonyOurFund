@@ -60,7 +60,7 @@
 
 <section class="section">
   <div class="section-heading"><h2>Riwayat setoran</h2></div>
-  {% for transaction in transactions %}
+  {% for transaction in transactions[:5] %}
   <article class="card transaction-row">
     <span class="avatar">{{ transaction.source_name[0]|upper }}</span>
     <div class="transaction-info">
@@ -73,6 +73,12 @@
   {% else %}
   <div class="card empty-state"><strong>Belum ada setoran</strong><p>Setoran untuk goals ini akan muncul di sini.</p></div>
   {% endfor %}
+  {% if transactions %}
+  <a class="pill-button pill-blue more-button" href="{{ url_for('goal_history', goal_id=goal.id) }}">
+    Selengkapnya
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+  </a>
+  {% endif %}
 </section>
 
 {% set form_action = url_for('edit_category', goal_id=goal.id) %}

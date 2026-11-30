@@ -163,6 +163,29 @@ def insert_transaction(transaction):
         )
 
 
+def load_transaction(transaction_id):
+    with get_conn() as conn:
+        return conn.execute(
+            "SELECT id, amount, to_char(date, 'YYYY-MM-DD') AS date, source_id, source_name, "
+            "category_id, category_name, note FROM transactions WHERE id = %s",
+            (transaction_id,),
+        ).fetchone()
+
+
+def update_transaction(transaction_id, values):
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE transactions SET amount = %(amount)s, date = %(date)s, category_id = %(category_id)s, "
+            "category_name = %(category_name)s, note = %(note)s WHERE id = %(id)s",
+            {**values, "id": transaction_id},
+        )
+
+
+def remove_transaction(transaction_id):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM transactions WHERE id = %s", (transaction_id,))
+
+
 def insert_category(category, initial_transaction=None):
     with get_conn() as conn:
         conn.execute(
@@ -481,6 +504,97 @@ def goal_detail(goal_id):
         transactions=transactions,
         max_image_bytes=MAX_IMAGE_BYTES,
     )
+
+
+def safe_back(default):
+    """Alamat kembali dari form; hanya path internal yang diterima."""
+    target = request.form.get("back", "")
+    if target.startswith("/") and not target.startswith("//"):
+        return target
+    return default
+
+
+@app.route("/goals/<goal_id>/setoran")
+def goal_history(goal_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    data = load_fund_data()
+    goal = next((c for c in prepare_categories(data) if c["id"] == goal_id), None)
+    if not goal:
+        abort(404)
+    users = {u["id"]: u for u in load_users()}
+    transactions = sorted(
+        (t for t in data["transactions"] if t["category_id"] == goal_id),
+        key=lambda item: (item["date"], item["id"]),
+        reverse=True,
+    )
+    return render_template(
+        "goal_history.html",
+        user=users.get(session["user_id"]),
+        goal=goal,
+        goals=data["categories"],
+        transactions=transactions,
+    )
+
+
+@app.route("/transactions/<transaction_id>/edit", methods=["POST"])
+def edit_transaction(transaction_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    transaction = load_transaction(transaction_id)
+    if not transaction:
+        abort(404)
+
+    default_back = (
+        url_for("goal_history", goal_id=transaction["category_id"])
+        if transaction["category_id"]
+        else url_for("transactions_page")
+    )
+    amount = parse_rupiah(request.form.get("amount"))
+    transaction_date = request.form.get("date", "")
+    category_id = request.form.get("category", "")
+    category = next((c for c in load_fund_data()["categories"] if c["id"] == category_id), None)
+    try:
+        date.fromisoformat(transaction_date)
+        valid_date = True
+    except ValueError:
+        valid_date = False
+
+    if amount is None or amount <= 0 or amount > MAX_TARGET:
+        flash("Nominal setoran harus lebih dari Rp0.", "error")
+    elif not valid_date:
+        flash("Tanggal transaksi tidak valid.", "error")
+    elif category_id and not category:
+        flash("Goals tersebut sudah tidak tersedia.", "error")
+    else:
+        update_transaction(transaction_id, {
+            "amount": amount,
+            "date": transaction_date,
+            "category_id": category_id or None,
+            "category_name": category["name"] if category else "Tanpa goals",
+            "note": request.form.get("note", "").strip()[:180],
+        })
+        flash("Setoran berhasil diperbarui.", "success")
+    return redirect(safe_back(default_back))
+
+
+@app.route("/transactions/<transaction_id>/delete", methods=["POST"])
+def delete_transaction(transaction_id):
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+    transaction = load_transaction(transaction_id)
+    if not transaction:
+        abort(404)
+
+    remove_transaction(transaction_id)
+    flash("Setoran dihapus.", "success")
+    default_back = (
+        url_for("goal_history", goal_id=transaction["category_id"])
+        if transaction["category_id"]
+        else url_for("transactions_page")
+    )
+    return redirect(safe_back(default_back))
 
 
 @app.route("/transactions", methods=["GET", "POST"])

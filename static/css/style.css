@@ -487,3 +487,26 @@ a.stat-tile:hover { box-shadow: 0 4px 14px rgba(var(--shadow-rgb), 0.14); }
   80% { transform: translateX(5px); }
 }
 @media (prefers-reduced-motion: reduce) { .oops-dialog[open] { animation: none; } }
+
+/* Tabel riwayat setoran */
+.more-button { align-self: center; min-width: 0; width: 100%; padding: 12px 20px; font-size: 17px; margin-top: 2px; }
+.history-head { display: flex; flex-direction: column; gap: 4px; --goal-color: var(--blue-text); }
+.table-card { padding: 6px 6px; }
+.table-scroll { overflow-x: auto; }
+.tx-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tx-table th { padding: 10px 6px; text-align: left; color: var(--muted); font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--line); }
+.tx-table td { padding: 12px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.tx-table tbody tr:last-child td { border-bottom: 0; }
+.tx-table .num { text-align: right; }
+.tx-table td.num { color: var(--green); font-weight: 700; }
+.tx-table .actions { text-align: right; width: 1%; }
+.tx-table .nowrap { white-space: nowrap; }
+.tx-table td strong { display: block; font-size: 15px; }
+.tx-note { display: block; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.tx-table tfoot td { padding-top: 14px; border-top: 2px solid var(--line); border-bottom: 0; font-weight: 700; }
+.tx-table tfoot .num { color: var(--green); }
+.inline-form { display: block; margin: 0; }
+.icon-button.danger:hover { color: var(--red); }
+.tx-table .icon-button { width: 32px; height: 32px; }
+.tx-table .actions .icon-button { display: flex; }
+.tx-table td:first-child { width: 64px; }
