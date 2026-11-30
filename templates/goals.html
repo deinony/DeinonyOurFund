@@ -40,7 +40,7 @@
 
 <section class="goal-list {{ 'goal-list-big' if view == 'besar' else '' }}">
   {% for goal in categories %}
-  <a class="card goal-card {{ 'goal-big' if view == 'besar' else 'goal-compact' }}" href="{{ url_for('goal_detail', goal_id=goal.id) }}" style="--goal-color: {{ goal.color or '#3d6db5' }}">
+  <a class="card goal-card {{ 'goal-big' if view == 'besar' else 'goal-compact' }}" href="{{ url_for('goal_detail', goal_id=goal.id) }}" {{ goal|goal_style }}>
     {% if view == 'besar' %}
       {% if goal.has_image %}<img class="goal-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="Gambar {{ goal.name }}" loading="lazy">{% endif %}
       <h3 class="category-name">{{ goal.name }}</h3>

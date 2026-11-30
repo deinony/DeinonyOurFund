@@ -4,6 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Masuk - VowVault</title>
+  <script>
+    (function () {
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('vowvault-theme') === 'dark' ? 'dark' : 'light';
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
@@ -14,6 +21,10 @@
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
       </span>
       <h1 class="appbar-title">VowVault</h1>
+      <button class="appbar-icon appbar-button theme-toggle" type="button" id="themeToggle" aria-label="Ganti tema" title="Ganti tema">
+        <svg class="icon-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+        <svg class="icon-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </button>
     </div>
   </header>
 
@@ -33,16 +44,17 @@
         {% endif %}
       {% endwith %}
 
+      {% set current = (users|selectattr('email', 'equalto', selected_email)|first) or users[0] %}
       <form method="post" action="{{ url_for('login') }}" id="loginForm">
         <div class="field-label-row">
           <span>Pilih Profil Masuk</span>
-          <span class="active-profile">Aktif: <span id="activeProfileLabel">{{ users[0].name }} ({{ users[0].role }})</span></span>
+          <span class="active-profile">Aktif: <span id="activeProfileLabel">{{ current.name }} ({{ current.role }})</span></span>
         </div>
 
         <div class="profile-selector" id="profileSelector">
           {% for user in users %}
           <button type="button"
-                  class="profile-card {{ 'selected' if loop.first else '' }}"
+                  class="profile-card {{ 'selected' if user.email == current.email else '' }}"
                   data-email="{{ user.email }}"
                   data-name="{{ user.name }}"
                   data-role="{{ user.role }}">
@@ -62,7 +74,7 @@
               <rect x="2" y="4" width="20" height="16" rx="2"></rect>
               <path d="m22 6-10 7L2 6"></path>
             </svg>
-            <input type="email" id="email" name="email" value="{{ users[0].email }}" required autocomplete="email">
+            <input type="email" id="email" name="email" value="{{ current.email }}" required autocomplete="email">
           </div>
         </div>
 
@@ -102,6 +114,16 @@
     </div>
   </main>
 
+  {% if suspect_name is not none %}
+  <dialog class="oops-dialog" id="oopsDialog" aria-labelledby="oopsTitle">
+    <div class="oops-emoji" aria-hidden="true">🤨</div>
+    <h2 id="oopsTitle">Hmm...</h2>
+    <p>{% if suspect_name %}kayanya kamu bukan {{ suspect_name }} deh...{% else %}kayanya kamu bukan orang yang tepat deh...{% endif %}</p>
+    <button class="btn-primary" type="button" id="closeOops">Coba lagi</button>
+  </dialog>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
   <script src="{{ url_for('static', filename='js/login.js') }}"></script>
 </body>
 </html>

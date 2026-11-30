@@ -24,7 +24,7 @@
   <div class="section-heading"><h2>Pilih goals</h2><a class="text-link" href="{{ url_for('goals_page') }}">Kelola</a></div>
   <div class="goal-picker" id="goalPicker">
     {% for goal in goals %}
-    <a class="card goal-pick {{ 'selected' if goal.id == selected_goal else '' }}" href="{{ url_for('transactions_page', goal=goal.id) }}" data-goal-id="{{ goal.id }}" style="--goal-color: {{ goal.color or '#3d6db5' }}" aria-pressed="{{ 'true' if goal.id == selected_goal else 'false' }}">
+    <a class="card goal-pick {{ 'selected' if goal.id == selected_goal else '' }}" href="{{ url_for('transactions_page', goal=goal.id) }}" data-goal-id="{{ goal.id }}" {{ goal|goal_style }} aria-pressed="{{ 'true' if goal.id == selected_goal else 'false' }}">
       {% if goal.has_image %}
         <img class="pick-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="" loading="lazy">
       {% else %}

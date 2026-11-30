@@ -21,6 +21,14 @@ document.addEventListener('DOMContentLoaded', function () {
     togglePassword.setAttribute('aria-label', isHidden ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
   });
 
+  var oops = document.getElementById('oopsDialog');
+  if (oops) {
+    oops.showModal();
+    document.getElementById('closeOops').addEventListener('click', function () { oops.close(); });
+    oops.addEventListener('click', function (event) { if (event.target === oops) oops.close(); });
+    oops.addEventListener('close', function () { passwordInput.value = ''; passwordInput.focus(); });
+  }
+
   function comingSoon(e) {
     e.preventDefault();
     alert('Fitur ini belum tersedia di versi lokal ini.');

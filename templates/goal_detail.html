@@ -18,7 +18,7 @@
 {% endblock %}
 
 {% block content %}
-<section class="card goal-detail" style="--goal-color: {{ goal.color or '#3d6db5' }}">
+<section class="card goal-detail" {{ goal|goal_style }}>
   {% if goal.has_image %}<img class="goal-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="Gambar {{ goal.name }}">{% endif %}
   <h2 class="category-name">{{ goal.name }}</h2>
   <div class="goal-big-row">

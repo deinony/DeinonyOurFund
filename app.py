@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import psycopg
 from dotenv import load_dotenv
+from markupsafe import Markup
 from flask import Flask, Response, abort, flash, redirect, render_template, request, session, url_for
 from psycopg.rows import dict_row
 
@@ -63,6 +64,11 @@ CREATE TABLE IF NOT EXISTS transactions (
 );
 """
 
+USER_RENAMES = [
+    ("ade", "Deinony", "Muhammad Aulia", "A"),
+    ("dea", "Zeralia", "Rizki Ardelia", "d"),
+]
+
 _schema_ready = False
 
 
@@ -89,6 +95,14 @@ def ensure_schema(conn):
     if _schema_ready:
         return
     conn.execute(SCHEMA)
+    # Kembalikan nama pengguna jika database sempat memakai nama sementara (aman diulang).
+    for user_id, old_name, new_name, initial in USER_RENAMES:
+        renamed = conn.execute(
+            "UPDATE users SET name = %s, avatar_initial = %s WHERE id = %s AND name = %s",
+            (new_name, initial, user_id, old_name),
+        ).rowcount
+        if renamed:
+            conn.execute("UPDATE transactions SET source_name = %s WHERE source_id = %s", (new_name, user_id))
     # Seed data awal dari file JSON hanya ketika database masih kosong.
     if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None:
         with open(USERS_FILE, "r", encoding="utf-8") as f:
@@ -194,6 +208,15 @@ def remove_category(category_id):
         conn.execute("DELETE FROM categories WHERE id = %s", (category_id,))
 
 
+@app.template_filter("goal_style")
+def goal_style(goal):
+    """Atribut style warna goals. Warna bawaan dibiarkan agar mengikuti tema."""
+    color = (goal.get("color") or "").lower()
+    if color == DEFAULT_GOAL_COLOR or not re.fullmatch(r"#[0-9a-f]{6}", color):
+        return ""
+    return Markup(f'style="--goal-color: {color}"')
+
+
 BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
 
 
@@ -261,6 +284,8 @@ def login():
         return redirect(url_for("dashboard"))
 
     users = load_users()
+    selected_email = users[0]["email"]
+    suspect_name = None
 
     if request.method == "POST":
         email = request.form.get("email", "").strip()
@@ -273,9 +298,12 @@ def login():
             session.permanent = remember
             return redirect(url_for("dashboard"))
 
-        flash("Email atau kata sandi salah. Silakan coba lagi.", "error")
+        # Popup lucu saat gagal masuk: sebut nama pemilik akun kalau emailnya dikenal.
+        suspect_name = user["name"] if user else ""
+        if user:
+            selected_email = user["email"]
 
-    return render_template("login.html", users=users)
+    return render_template("login.html", users=users, selected_email=selected_email, suspect_name=suspect_name)
 
 
 @app.route("/logout")
@@ -301,6 +329,11 @@ def format_ringkas(value):
             number = f"{value / limit:.1f}".rstrip("0").rstrip(".").replace(".", ",")
             return f"{number} {suffix}"
     return str(value)
+
+
+def goal_chart_color(goal):
+    color = (goal.get("color") or "").lower()
+    return "var(--blue)" if not color or color == DEFAULT_GOAL_COLOR else color
 
 
 def build_dashboard(data, goals):
@@ -352,7 +385,7 @@ def build_dashboard(data, goals):
     segments = [g for g in goals if g["saved"] > 0]
     unassigned = sum(t["amount"] for t in transactions if t["category_id"] not in goal_ids)
     composition = [
-        {"name": g["name"], "amount": g["saved"], "color": g["color"] or DEFAULT_GOAL_COLOR, "id": g["id"]}
+        {"name": g["name"], "amount": g["saved"], "color": goal_chart_color(g), "id": g["id"]}
         for g in segments
     ]
     if unassigned:
