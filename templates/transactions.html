@@ -1,114 +1,118 @@
-<!doctype html>
-<html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transaksi | VowVault</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-logo">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"></path></svg>
-      </div>
-      <div class="brand-text"><div class="brand-name">VowVault</div><div class="brand-tagline">OUR FUND</div></div>
-    </div>
-    <nav class="main-nav" aria-label="Navigasi utama">
-      <a class="nav-link" href="{{ url_for('dashboard') }}">Ringkasan</a>
-      <a class="nav-link active" href="{{ url_for('transactions_page') }}">Transaksi</a>
-    </nav>
-    <div class="topbar-user">
-      <span class="user-greeting">Hai, {{ user.name.split(' ')[0] if user else 'Teman' }}</span>
-      <a class="logout-link" href="{{ url_for('logout') }}" aria-label="Keluar" title="Keluar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg>
-      </a>
-    </div>
-  </header>
+{% extends "base.html" %}
+{% set active_tab = 'transactions' %}
+{% set back_url = url_for('dashboard') %}
+{% block title %}Transaksi | VowVault{% endblock %}
+{% block appbar_title %}Transaksi{% endblock %}
 
-  <main class="app-shell transactions-shell">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="flash-stack">
-          {% for category, message in messages %}<div class="flash-message {{ category }}">{{ message }}</div>{% endfor %}
-        </div>
+{% macro rupiah(value) %}Rp{{ '{:,.0f}'.format(value).replace(',', '.') }}{% endmacro %}
+
+{% block content %}
+<section class="card balance-card">
+  <div class="balance-row">
+    <div class="balance-col">
+      <span class="balance-label">Total terkumpul</span>
+      <strong class="balance-value positive">{{ rupiah(total_saved) }}</strong>
+    </div>
+    <div class="balance-col">
+      <span class="balance-label">Jumlah setoran</span>
+      <strong class="balance-value">{{ transactions_count }}</strong>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading"><h2>Pilih goals</h2><a class="text-link" href="{{ url_for('goals_page') }}">Kelola</a></div>
+  <div class="goal-picker" id="goalPicker">
+    {% for goal in goals %}
+    <a class="card goal-pick {{ 'selected' if goal.id == selected_goal else '' }}" href="{{ url_for('transactions_page', goal=goal.id) }}" data-goal-id="{{ goal.id }}" style="--goal-color: {{ goal.color or '#3d6db5' }}" aria-pressed="{{ 'true' if goal.id == selected_goal else 'false' }}">
+      {% if goal.has_image %}
+        <img class="pick-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="" loading="lazy">
+      {% else %}
+        <span class="pick-image pick-image-empty" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        </span>
       {% endif %}
-    {% endwith %}
-
-    <section class="welcome-row transaction-welcome">
-      <div>
-        <p class="eyebrow">Catat dan pantau</p>
-        <h1>Transaksi tabungan</h1>
-        <p class="welcome-copy">Semua setoran kalian, tersimpan rapi di satu tempat.</p>
+      <div class="pick-body">
+        <strong class="pick-name">{{ goal.name }}</strong>
+        <div class="progress" aria-hidden="true"><span data-progress="{{ goal.percent }}"></span></div>
+        <span class="pick-meta">{% if goal.achieved %}Tercapai{% else %}{{ goal.percent }}% · {{ rupiah(goal.saved) }}{% endif %}</span>
       </div>
-      <a class="back-link" href="{{ url_for('dashboard') }}"><span aria-hidden="true">←</span> Kembali ke ringkasan</a>
-    </section>
+    </a>
+    {% else %}
+    <div class="card empty-state">Belum ada goals. Tambahkan dulu di menu Goals.</div>
+    {% endfor %}
+  </div>
+</section>
 
-    <div class="transaction-layout">
-      <section class="entry-panel">
-        <div class="panel-heading">
-          <span class="panel-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"></path></svg>
-          </span>
-          <div><h2>Tambah setoran</h2><p>Masukkan detail tabungan baru.</p></div>
-        </div>
-        <form method="post" action="{{ url_for('transactions_page') }}" class="transaction-form">
-          <div class="form-group">
-            <label for="amount">Nominal setoran</label>
-            <div class="money-input form-money-input"><span>Rp</span><input id="amount" name="amount" type="number" min="1" step="1000" placeholder="0" required inputmode="numeric"></div>
-          </div>
-          <div class="form-group">
-            <label for="date">Tanggal</label>
-            <input id="date" name="date" type="date" value="{{ today }}" required>
-          </div>
-          <div class="form-group">
-            <label for="source">Disetorkan oleh</label>
-            <select id="source" name="source" required>
-              {% for partner in users %}<option value="{{ partner.id }}" {{ 'selected' if partner.id == user.id else '' }}>{{ partner.name }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="category">Pos kebutuhan <span class="optional-label">opsional</span></label>
-            <select id="category" name="category">
-              <option value="">Tanpa kategori</option>
-              {% for category in categories %}<option value="{{ category.id }}">{{ category.name }}</option>{% endfor %}
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="note">Catatan <span class="optional-label">opsional</span></label>
-            <input id="note" name="note" type="text" maxlength="180" placeholder="Contoh: setoran rutin bulan ini">
-          </div>
-          <button class="button-primary submit-transaction" type="submit">
-            Simpan setoran
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
-          </button>
-        </form>
-      </section>
-
-      <section class="history-panel">
-        <div class="history-heading">
-          <div><p class="eyebrow">Riwayat</p><h2>Semua setoran</h2></div>
-          <div class="history-total"><span>Total terkumpul</span><strong>Rp{{ '{:,.0f}'.format(total_saved).replace(',', '.') }}</strong></div>
-        </div>
-        {% if transactions %}
-          <div class="transaction-list full-history">
-            {% for transaction in transactions %}
-            <article class="transaction-row">
-              <span class="transaction-avatar">{{ transaction.source_name[0]|upper }}</span>
-              <div class="transaction-description">
-                <strong>{{ transaction.source_name }}</strong>
-                <span>{{ transaction.category_name }}{% if transaction.note %} · {{ transaction.note }}{% endif %}</span>
-              </div>
-              <time datetime="{{ transaction.date }}">{{ transaction.date }}</time>
-              <strong class="transaction-amount">+Rp{{ '{:,.0f}'.format(transaction.amount).replace(',', '.') }}</strong>
-            </article>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="history-empty"><span aria-hidden="true">♡</span><strong>Belum ada transaksi</strong><p>Setoran yang disimpan akan muncul di sini.</p></div>
-        {% endif %}
-      </section>
+<section class="card" id="formSetoran">
+  <h2 class="card-title">Menabung</h2>
+  <p class="form-hint">Setoran dicatat atas nama {{ user.name }}.</p>
+  <form method="post" action="{{ url_for('transactions_page') }}" class="form-stack">
+    <div class="form-group">
+      <label for="amount">Nominal setoran</label>
+      <div class="money-input"><span>Rp</span><input id="amount" name="amount" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-thousands required></div>
     </div>
-  </main>
-</body>
-</html>
+    <div class="form-group">
+      <label for="date">Tanggal</label>
+      <input id="date" name="date" type="date" value="{{ today }}" required>
+    </div>
+    <div class="form-group">
+      <label for="category">Goals <span class="optional-label">opsional</span></label>
+      <select id="category" name="category">
+        <option value="">Tanpa goals</option>
+        {% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if category.id == selected_goal else '' }}>{{ category.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="note">Catatan <span class="optional-label">opsional</span></label>
+      <input id="note" name="note" type="text" maxlength="180" placeholder="Contoh: setoran rutin bulan ini">
+    </div>
+    <button class="pill-button pill-green filled" type="submit">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg>
+      Simpan setoran
+    </button>
+  </form>
+</section>
+
+<section class="section" id="riwayat">
+  <div class="section-heading"><h2>Riwayat setoran</h2><span class="section-count">{{ transactions|length }} setoran</span></div>
+
+  <form class="card filter-form" method="get" action="{{ url_for('transactions_page') }}#riwayat" id="historyFilter">
+    <div class="form-group">
+      <label for="f_user">Penyetor</label>
+      <select id="f_user" name="f_user">
+        <option value="">Semua penyetor</option>
+        {% for partner in users %}<option value="{{ partner.id }}" {{ 'selected' if partner.id == filter_user else '' }}>{{ partner.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="f_goal">Goals</label>
+      <select id="f_goal" name="f_goal">
+        <option value="">Semua goals</option>
+        <option value="none" {{ 'selected' if filter_goal == 'none' else '' }}>Tanpa goals</option>
+        {% for category in categories %}<option value="{{ category.id }}" {{ 'selected' if category.id == filter_goal else '' }}>{{ category.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <noscript><button class="pill-small" type="submit">Terapkan</button></noscript>
+    {% if filter_user or filter_goal %}<a class="text-link" href="{{ url_for('transactions_page') }}#riwayat">Reset filter</a>{% endif %}
+  </form>
+
+  {% for transaction in transactions %}
+  <article class="card transaction-row">
+    <span class="avatar">{{ transaction.source_name[0]|upper }}</span>
+    <div class="transaction-info">
+      <strong>{{ transaction.source_name }}</strong>
+      <span>
+        {% if transaction.category_id in goal_ids %}<a class="inline-link" href="{{ url_for('goal_detail', goal_id=transaction.category_id) }}">{{ transaction.category_name }}</a>{% else %}{{ transaction.category_name }}{% endif %}{% if transaction.note %} · {{ transaction.note }}{% endif %}
+      </span>
+      <time datetime="{{ transaction.date }}">{{ transaction.date|tanggal }}</time>
+    </div>
+    <strong class="transaction-amount">+{{ rupiah(transaction.amount) }}</strong>
+  </article>
+  {% else %}
+  <div class="card empty-state"><strong>Belum ada transaksi</strong><p>Setoran yang cocok dengan filter akan muncul di sini.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>{% endblock %}

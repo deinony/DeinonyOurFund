@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% set active_tab = 'goals' %}
+{% block title %}Goals | VowVault{% endblock %}
+{% block appbar_title %}Goals{% endblock %}
+
+{% macro rupiah(value) %}Rp{{ '{:,.0f}'.format(value).replace(',', '.') }}{% endmacro %}
+
+{% block header_extra %}
+<section class="appbar-summary" aria-label="Total tabungan">
+  <div class="appbar-summary-inner">
+    <span class="summary-label">Total terkumpul</span>
+    <strong class="summary-amount">{{ rupiah(total_saved) }}</strong>
+    <span class="summary-note">dari target {{ rupiah(total_target) }} · {{ goals_count }} goals</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <div class="segmented" role="tablist" aria-label="Filter goals">
+    <a class="segment {{ 'active' if status == 'berlangsung' else '' }}" role="tab" aria-selected="{{ 'true' if status == 'berlangsung' else 'false' }}" href="{{ url_for('goals_page', status='berlangsung', view=view) }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"></path><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"></path></svg>
+      Berlangsung
+    </a>
+    <a class="segment {{ 'active' if status == 'tercapai' else '' }}" role="tab" aria-selected="{{ 'true' if status == 'tercapai' else 'false' }}" href="{{ url_for('goals_page', status='tercapai', view=view) }}">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>
+      Tercapai
+    </a>
+  </div>
+  {% if view == 'list' %}
+  <a class="view-toggle" href="{{ url_for('goals_page', status=status, view='besar') }}" aria-label="Tampilkan kartu besar" title="Kartu besar">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M3 14h18"></path></svg>
+  </a>
+  {% else %}
+  <a class="view-toggle" href="{{ url_for('goals_page', status=status, view='list') }}" aria-label="Tampilkan daftar ringkas" title="Daftar ringkas">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+  </a>
+  {% endif %}
+</div>
+
+<section class="goal-list {{ 'goal-list-big' if view == 'besar' else '' }}">
+  {% for goal in categories %}
+  <a class="card goal-card {{ 'goal-big' if view == 'besar' else 'goal-compact' }}" href="{{ url_for('goal_detail', goal_id=goal.id) }}" style="--goal-color: {{ goal.color or '#3d6db5' }}">
+    {% if view == 'besar' %}
+      {% if goal.has_image %}<img class="goal-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="Gambar {{ goal.name }}" loading="lazy">{% endif %}
+      <h3 class="category-name">{{ goal.name }}</h3>
+      <div class="goal-big-row">
+        <div>
+          <div class="category-saved">{{ rupiah(goal.target) }}</div>
+          <div class="goal-sub">Terkumpul {{ rupiah(goal.saved) }}</div>
+        </div>
+        <div class="ring ring-small" role="img" aria-label="Progress {{ goal.percent }} persen">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"></circle>
+            {% if goal.percent > 0 %}<circle class="ring-value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{ goal.percent }} 100"></circle>{% endif %}
+          </svg>
+          <span class="ring-label">{{ goal.percent }}%</span>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="goal-footer">{% if goal.achieved %}Target tercapai{% else %}Kurang {{ rupiah(goal.remaining) }}{% endif %}</div>
+    {% else %}
+      {% if goal.has_image %}
+        <img class="goal-thumb" src="{{ url_for('category_image', category_id=goal.id) }}" alt="" loading="lazy">
+      {% else %}
+        <span class="goal-thumb goal-thumb-empty" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path></svg>
+        </span>
+      {% endif %}
+      <div class="goal-compact-body">
+        <div class="goal-compact-top"><h3 class="category-name">{{ goal.name }}</h3><span class="goal-percent">{{ goal.percent }}%</span></div>
+        <div class="category-saved">{{ rupiah(goal.target) }}</div>
+        <div class="progress" role="progressbar" aria-label="Progress {{ goal.name }}" aria-valuenow="{{ goal.percent }}" aria-valuemin="0" aria-valuemax="100"><span data-progress="{{ goal.percent }}"></span></div>
+        <div class="goal-sub">Terkumpul {{ rupiah(goal.saved) }}</div>
+      </div>
+    {% endif %}
+  </a>
+  {% else %}
+    <div class="card empty-state">
+      {% if status == 'tercapai' %}
+        <strong>Belum ada goals yang tercapai</strong>
+        <p>Goals pindah ke sini otomatis saat setoran sudah mencapai target.</p>
+      {% else %}
+        <strong>Belum ada goals yang berlangsung</strong>
+        <p>Tekan tombol + untuk menambahkan goals.</p>
+      {% endif %}
+    </div>
+  {% endfor %}
+</section>
+
+<div class="fab-wrap">
+  <button class="fab" type="button" data-open-dialog="goalDialog" aria-label="Tambah goals" title="Tambah goals">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+  </button>
+</div>
+
+{% set form_action = url_for('add_category') %}
+{% set form_title = 'Tambah goals' %}
+{% set goal = none %}
+{% include "_goal_form.html" %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/goals.js') }}"></script>{% endblock %}

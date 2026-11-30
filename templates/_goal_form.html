@@ -1,0 +1,54 @@
+{# Form tambah/ubah goals. Variabel: form_action, form_title, goal (opsional, saat ubah). #}
+<dialog class="goal-dialog" id="goalDialog" aria-labelledby="goalDialogTitle">
+  <form method="post" action="{{ form_action }}" enctype="multipart/form-data" class="form-stack goal-form">
+    <h2 class="card-title" id="goalDialogTitle">{{ form_title }}</h2>
+
+    <div class="form-group">
+      <label for="goal-image">Gambar <span class="optional-label">opsional, maks. 1 MB</span></label>
+      <label class="file-drop" for="goal-image">
+        <img data-role="preview" alt="Pratinjau gambar" {% if goal and goal.has_image %}src="{{ url_for('category_image', category_id=goal.id) }}" data-original="{{ url_for('category_image', category_id=goal.id) }}"{% else %}hidden{% endif %}>
+        <span data-role="hint" {% if goal and goal.has_image %}hidden{% endif %}>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="1.6"></circle><path d="m21 15-5-5L5 21"></path></svg>
+          Pilih gambar
+        </span>
+      </label>
+      <input class="visually-hidden" id="goal-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" data-max-bytes="{{ max_image_bytes }}">
+      <p class="field-error" data-role="image-error" hidden></p>
+      {% if goal and goal.has_image %}
+      <label class="check-row"><input type="checkbox" name="remove_image" value="1" data-role="remove-image"> Hapus gambar saat ini</label>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="goal-name">Nama goals</label>
+      <input id="goal-name" name="name" type="text" maxlength="32" placeholder="Contoh: Catering" value="{{ goal.name if goal else '' }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="goal-color">Warna teks kartu</label>
+      <div class="color-field">
+        <input id="goal-color" name="color" type="color" value="{{ (goal.color if goal and goal.color) or '#3d6db5' }}">
+        <output for="goal-color" data-role="color-value">{{ (goal.color if goal and goal.color) or '#3d6db5' }}</output>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="goal-target">Target</label>
+      <div class="money-input"><span>Rp</span><input id="goal-target" name="target" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-thousands value="{{ '{:,.0f}'.format(goal.target).replace(',', '.') if goal and goal.target else '' }}" required></div>
+    </div>
+
+    {% if not goal %}
+    <div class="form-group">
+      <label for="goal-collected">Sudah terkumpul <span class="optional-label">opsional</span></label>
+      <div class="money-input"><span>Rp</span><input id="goal-collected" name="collected" type="text" inputmode="numeric" autocomplete="off" placeholder="0" data-thousands></div>
+    </div>
+    {% else %}
+    <p class="form-hint">Jumlah terkumpul dihitung dari setoran di menu Transaksi.</p>
+    {% endif %}
+
+    <div class="dialog-actions">
+      <button class="pill-button pill-red" type="button" data-role="close">Batal</button>
+      <button class="pill-button pill-green filled" type="submit">Simpan</button>
+    </div>
+  </form>
+</dialog>

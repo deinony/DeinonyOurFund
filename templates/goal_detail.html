@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% set active_tab = 'goals' %}
+{% set back_url = url_for('goals_page') %}
+{% block title %}{{ goal.name }} | VowVault{% endblock %}
+{% block appbar_title %}Goals{% endblock %}
+
+{% macro rupiah(value) %}Rp{{ '{:,.0f}'.format(value).replace(',', '.') }}{% endmacro %}
+
+{% block appbar_actions %}
+<button class="appbar-icon appbar-button" type="button" data-open-dialog="goalDialog" aria-label="Edit goals" title="Edit">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
+</button>
+<form method="post" action="{{ url_for('delete_category', category_id=goal.id) }}" onsubmit="return confirm('Hapus goals {{ goal.name }}? Riwayat setoran tetap tersimpan.');">
+  <button class="appbar-icon appbar-button" type="submit" aria-label="Hapus goals" title="Hapus">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"></path></svg>
+  </button>
+</form>
+{% endblock %}
+
+{% block content %}
+<section class="card goal-detail" style="--goal-color: {{ goal.color or '#3d6db5' }}">
+  {% if goal.has_image %}<img class="goal-image" src="{{ url_for('category_image', category_id=goal.id) }}" alt="Gambar {{ goal.name }}">{% endif %}
+  <h2 class="category-name">{{ goal.name }}</h2>
+  <div class="goal-big-row">
+    <div>
+      <div class="category-saved">{{ rupiah(goal.target) }}</div>
+      <div class="goal-sub">Target goals</div>
+    </div>
+    <div class="ring" role="img" aria-label="Progress {{ goal.percent }} persen">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"></circle>
+        {% if goal.percent > 0 %}<circle class="ring-value" cx="60" cy="60" r="52" pathLength="100" stroke-dasharray="{{ goal.percent }} 100"></circle>{% endif %}
+      </svg>
+      <span class="ring-label">{{ goal.percent }}%</span>
+    </div>
+  </div>
+  <div class="divider"></div>
+  <dl class="meta-list">
+    <div><dt>Status</dt><dd>{{ 'Tercapai' if goal.achieved else 'Berlangsung' }}</dd></div>
+    <div><dt>Jumlah setoran</dt><dd>{{ transactions|length }} kali</dd></div>
+  </dl>
+</section>
+
+<section class="card balance-card">
+  <div class="balance-row">
+    <div class="balance-col">
+      <span class="balance-label">Terkumpul</span>
+      <strong class="balance-value positive">{{ rupiah(goal.saved) }}</strong>
+    </div>
+    <div class="balance-col">
+      <span class="balance-label">Kurang</span>
+      <strong class="balance-value negative">{{ rupiah(goal.remaining) }}</strong>
+    </div>
+  </div>
+  <a class="pill-button pill-green" href="{{ url_for('transactions_page', goal=goal.id) }}">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"></path></svg>
+    Menabung
+  </a>
+</section>
+
+<section class="section">
+  <div class="section-heading"><h2>Riwayat setoran</h2></div>
+  {% for transaction in transactions %}
+  <article class="card transaction-row">
+    <span class="avatar">{{ transaction.source_name[0]|upper }}</span>
+    <div class="transaction-info">
+      <strong>{{ transaction.source_name }}</strong>
+      {% if transaction.note %}<span>{{ transaction.note }}</span>{% endif %}
+      <time datetime="{{ transaction.date }}">{{ transaction.date|tanggal }}</time>
+    </div>
+    <strong class="transaction-amount">+{{ rupiah(transaction.amount) }}</strong>
+  </article>
+  {% else %}
+  <div class="card empty-state"><strong>Belum ada setoran</strong><p>Setoran untuk goals ini akan muncul di sini.</p></div>
+  {% endfor %}
+</section>
+
+{% set form_action = url_for('edit_category', goal_id=goal.id) %}
+{% set form_title = 'Edit goals' %}
+{% include "_goal_form.html" %}
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/goals.js') }}"></script>{% endblock %}

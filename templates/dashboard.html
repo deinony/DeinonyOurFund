@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% set active_tab = 'dashboard' %}
+{% block title %}Dashboard | VowVault{% endblock %}
+{% block appbar_title %}Dashboard{% endblock %}
+
+{% macro rupiah(value) %}Rp{{ '{:,.0f}'.format(value).replace(',', '.') }}{% endmacro %}
+
+{% block header_extra %}
+<section class="appbar-summary" aria-label="Total tabungan">
+  <div class="appbar-summary-inner">
+    <span class="summary-label">Total terkumpul</span>
+    <strong class="summary-amount">{{ rupiah(stats.saved_total) }}</strong>
+    <div class="summary-progress" role="progressbar" aria-valuenow="{{ stats.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress seluruh goals"><span data-progress="{{ stats.percent }}"></span></div>
+    <span class="summary-note">{{ stats.percent }}% dari target {{ rupiah(stats.total_target) }}</span>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section class="stat-grid" aria-label="Ringkasan">
+  <a class="card stat-tile" href="{{ url_for('goals_page', status='berlangsung') }}">
+    <span class="stat-label">Goals berlangsung</span>
+    <strong class="stat-value">{{ stats.ongoing_count }}</strong>
+  </a>
+  <a class="card stat-tile" href="{{ url_for('goals_page', status='tercapai') }}">
+    <span class="stat-label">Goals tercapai</span>
+    <strong class="stat-value positive">{{ stats.achieved_count }}</strong>
+  </a>
+  <div class="card stat-tile">
+    <span class="stat-label">Setoran bulan ini</span>
+    <strong class="stat-value">{{ rupiah(stats.this_total) }}</strong>
+    {% if stats.change is not none %}
+      <span class="stat-delta {{ 'positive' if stats.change >= 0 else 'negative' }}">{{ '+' if stats.change > 0 else '' }}{{ stats.change }}% dari bulan lalu</span>
+    {% else %}
+      <span class="stat-delta">Belum ada pembanding</span>
+    {% endif %}
+  </div>
+  <div class="card stat-tile">
+    <span class="stat-label">Rata-rata per bulan</span>
+    <strong class="stat-value">{{ rupiah(stats.average) }}</strong>
+    <span class="stat-delta">3 bulan terakhir</span>
+  </div>
+</section>
+
+<section class="card chart-card" aria-label="Grafik setoran">
+  <div class="chart-head">
+    <h2 class="card-title">Setoran 6 bulan terakhir</h2>
+  </div>
+  <div class="chart" role="img" aria-label="Grafik batang setoran per bulan">
+    {% for month in stats.months %}
+    <div class="chart-col {{ 'current' if month.current else '' }}">
+      <span class="chart-value">{% if month.total %}{{ month.total|ringkas }}{% endif %}</span>
+      <div class="chart-track"><span class="chart-bar" data-height="{{ month.height }}"></span></div>
+      <span class="chart-label">{{ month.label }}</span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card forecast-card" aria-label="Perkiraan">
+  <h2 class="card-title">Perkiraan tercapai</h2>
+  {% if not stats.forecast %}
+    <p class="forecast-text">Catat beberapa setoran dulu, nanti perkiraan waktu semua goals tercapai muncul di sini.</p>
+  {% elif stats.forecast.done %}
+    <p class="forecast-text"><strong>Semua target sudah tercapai.</strong> Tambahkan goals baru kalau ada target berikutnya.</p>
+  {% else %}
+    <div class="forecast-main">
+      <strong class="forecast-date">{{ stats.forecast.label }}</strong>
+      <span>sekitar {{ stats.forecast.months }} bulan lagi</span>
+    </div>
+    <p class="forecast-text">Dengan laju setoran rata-rata {{ rupiah(stats.average) }} per bulan, seluruh target diperkirakan terkumpul pada waktu itu.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-label="Komposisi tabungan">
+  <h2 class="card-title">Tabungan per goals</h2>
+  {% if stats.composition %}
+    <div class="stack-bar" role="img" aria-label="Komposisi tabungan per goals">
+      {% for part in stats.composition %}<span style="width: {{ part.percent }}%; background: {{ part.color }}" title="{{ part.name }}"></span>{% endfor %}
+    </div>
+    <ul class="legend">
+      {% for part in stats.composition %}
+      <li>
+        <span class="legend-dot" style="background: {{ part.color }}"></span>
+        {% if part.id %}<a href="{{ url_for('goal_detail', goal_id=part.id) }}">{{ part.name }}</a>{% else %}<span>{{ part.name }}</span>{% endif %}
+        <span class="legend-amount">{{ rupiah(part.amount) }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="forecast-text">Belum ada tabungan yang tercatat.</p>
+  {% endif %}
+</section>
+
+{% if stats.near %}
+<section class="section">
+  <div class="section-heading"><h2>Segera tercapai</h2><a class="text-link" href="{{ url_for('goals_page') }}">Semua goals</a></div>
+  {% for goal in stats.near %}
+  <a class="card near-goal" href="{{ url_for('goal_detail', goal_id=goal.id) }}" style="--goal-color: {{ goal.color or '#3d6db5' }}">
+    <div class="near-top"><strong class="near-name">{{ goal.name }}</strong><span class="goal-percent">{{ goal.percent }}%</span></div>
+    <div class="progress" role="progressbar" aria-valuenow="{{ goal.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progress {{ goal.name }}"><span data-progress="{{ goal.percent }}"></span></div>
+    <div class="goal-sub">Kurang {{ rupiah(goal.remaining) }} dari {{ rupiah(goal.target) }}</div>
+  </a>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="section-heading"><h2>Aktivitas terbaru</h2><a class="text-link" href="{{ url_for('transactions_page') }}#riwayat">Lihat semua</a></div>
+  {% for transaction in stats.recent %}
+  <article class="card transaction-row">
+    <span class="avatar">{{ transaction.source_name[0]|upper }}</span>
+    <div class="transaction-info">
+      <strong>{{ transaction.source_name }}</strong>
+      <span>
+        {% if transaction.category_id in stats.goal_ids %}<a class="inline-link" href="{{ url_for('goal_detail', goal_id=transaction.category_id) }}">{{ transaction.category_name }}</a>{% else %}{{ transaction.category_name }}{% endif %}{% if transaction.note %} · {{ transaction.note }}{% endif %}
+      </span>
+      <time datetime="{{ transaction.date }}">{{ transaction.date|tanggal }}</time>
+    </div>
+    <strong class="transaction-amount">+{{ rupiah(transaction.amount) }}</strong>
+  </article>
+  {% else %}
+  <div class="card empty-state"><strong>Belum ada setoran</strong><p>Setoran pertama bisa dicatat di menu Transaksi.</p></div>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
