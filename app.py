@@ -1,39 +1,151 @@
 import json
+import os
+from contextlib import contextmanager
 from datetime import date, timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import psycopg
+from dotenv import load_dotenv
 from flask import Flask, flash, redirect, render_template, request, session, url_for
+from psycopg.rows import dict_row
 
 BASE_DIR = Path(__file__).resolve().parent
 USERS_FILE = BASE_DIR / "data" / "users.json"
 FUND_DATA_FILE = BASE_DIR / "data" / "fund_data.json"
 
+# Untuk development lokal: baca .env.local (hasil `vercel env pull`) lalu .env.
+# Environment variable asli (mis. di Vercel) tidak ditimpa.
+load_dotenv(BASE_DIR / ".env.local")
+load_dotenv(BASE_DIR / ".env")
+
 app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-me"  # TODO: pindahkan ke environment variable saat deploy
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-key-change-me")
 app.permanent_session_lifetime = timedelta(days=30)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    seq BIGSERIAL,
+    name TEXT NOT NULL,
+    role TEXT NOT NULL,
+    avatar_initial TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS categories (
+    id TEXT PRIMARY KEY,
+    seq BIGSERIAL,
+    name TEXT NOT NULL,
+    target BIGINT NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS transactions (
+    id TEXT PRIMARY KEY,
+    amount BIGINT NOT NULL,
+    date DATE NOT NULL,
+    source_id TEXT NOT NULL,
+    source_name TEXT NOT NULL,
+    category_id TEXT,
+    category_name TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT ''
+);
+"""
+
+_schema_ready = False
+
+
+def database_url():
+    url = os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL")
+    if not url:
+        raise RuntimeError(
+            "DATABASE_URL belum diatur. Salin .env.example menjadi .env lalu isi connection string Postgres, "
+            "atau jalankan `vercel env pull .env.local`."
+        )
+    return url
+
+
+@contextmanager
+def get_conn():
+    # Satu koneksi per operasi: cocok untuk serverless dan pooler Neon.
+    with psycopg.connect(database_url(), row_factory=dict_row) as conn:
+        ensure_schema(conn)
+        yield conn
+
+
+def ensure_schema(conn):
+    global _schema_ready
+    if _schema_ready:
+        return
+    conn.execute(SCHEMA)
+    # Seed data awal dari file JSON hanya ketika database masih kosong.
+    if conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is None:
+        with open(USERS_FILE, "r", encoding="utf-8") as f:
+            users = json.load(f)
+        with open(FUND_DATA_FILE, "r", encoding="utf-8") as f:
+            fund = json.load(f)
+        for u in users:
+            conn.execute(
+                "INSERT INTO users (id, name, role, avatar_initial, email, password) "
+                "VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                (u["id"], u["name"], u["role"], u["avatar_initial"], u["email"], u["password"]),
+            )
+        for c in fund.get("categories", []):
+            conn.execute(
+                "INSERT INTO categories (id, name, target) VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                (c["id"], c["name"], c["target"]),
+            )
+        for t in fund.get("transactions", []):
+            conn.execute(
+                "INSERT INTO transactions (id, amount, date, source_id, source_name, category_id, category_name, note) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                (t["id"], t["amount"], t["date"], t["source_id"], t["source_name"],
+                 t.get("category_id"), t["category_name"], t.get("note", "")),
+            )
+    conn.commit()
+    _schema_ready = True
 
 
 def load_users():
-    with open(USERS_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    with get_conn() as conn:
+        return conn.execute("SELECT id, name, role, avatar_initial, email, password FROM users ORDER BY seq").fetchall()
 
 
 def find_user_by_email(email):
-    for user in load_users():
-        if user["email"].lower() == email.lower():
-            return user
-    return None
+    with get_conn() as conn:
+        return conn.execute("SELECT * FROM users WHERE lower(email) = lower(%s)", (email,)).fetchone()
 
 
 def load_fund_data():
-    with open(FUND_DATA_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    with get_conn() as conn:
+        categories = conn.execute("SELECT id, name, target FROM categories ORDER BY seq").fetchall()
+        transactions = conn.execute(
+            "SELECT id, amount, to_char(date, 'YYYY-MM-DD') AS date, source_id, source_name, "
+            "category_id, category_name, note FROM transactions"
+        ).fetchall()
+    return {"categories": categories, "transactions": transactions}
 
 
-def save_fund_data(data):
-    with open(FUND_DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+def insert_transaction(transaction):
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO transactions (id, amount, date, source_id, source_name, category_id, category_name, note) "
+            "VALUES (%(id)s, %(amount)s, %(date)s, %(source_id)s, %(source_name)s, %(category_id)s, "
+            "%(category_name)s, %(note)s)",
+            transaction,
+        )
+
+
+def insert_category(category):
+    with get_conn() as conn:
+        conn.execute(
+            "INSERT INTO categories (id, name, target) VALUES (%(id)s, %(name)s, %(target)s)",
+            category,
+        )
+
+
+def remove_category(category_id):
+    with get_conn() as conn:
+        conn.execute("DELETE FROM categories WHERE id = %s", (category_id,))
 
 
 def rupiah_number(value):
@@ -143,7 +255,7 @@ def transactions_page():
         elif category_id and not category:
             flash("Kategori tersebut sudah tidak tersedia.", "error")
         else:
-            data["transactions"].append({
+            insert_transaction({
                 "id": uuid4().hex,
                 "amount": amount,
                 "date": transaction_date,
@@ -153,7 +265,6 @@ def transactions_page():
                 "category_name": category["name"] if category else "Tanpa kategori",
                 "note": request.form.get("note", "").strip()[:180],
             })
-            save_fund_data(data)
             flash("Setoran berhasil dicatat.", "success")
             return redirect(url_for("transactions_page"))
 
@@ -182,9 +293,7 @@ def add_category():
     elif target is None or target < 0:
         flash("Target kategori harus berupa angka nol atau lebih.", "error")
     else:
-        data = load_fund_data()
-        data["categories"].append({"id": uuid4().hex, "name": name, "target": target})
-        save_fund_data(data)
+        insert_category({"id": uuid4().hex, "name": name, "target": target})
         flash("Kategori berhasil ditambahkan.", "success")
     return redirect(url_for("dashboard"))
 
@@ -194,9 +303,7 @@ def delete_category(category_id):
     if not session.get("user_id"):
         return redirect(url_for("login"))
 
-    data = load_fund_data()
-    data["categories"] = [item for item in data["categories"] if item["id"] != category_id]
-    save_fund_data(data)
+    remove_category(category_id)
     flash("Kategori dihapus. Riwayat setoran tetap tersimpan.", "success")
     return redirect(url_for("dashboard"))
 
